@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沪深300 · 国家队监控</title>
+<style>
+  :root{
+    --bg:#f4f6fa;
+    --card:#ffffff;
+    --line:#e6e9f0;
+    --text:#101828;
+    --muted:#667085;
+    --faint:#98a2b3;
+    --accent:#2563eb;
+    --up:#d92d20;
+    --down:#079455;
+    --amber:#b54708;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 12px 32px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 480px at 12% -12%, #e6efff 0%, rgba(230,239,255,0) 62%),
+      radial-gradient(900px 420px at 100% 0%, #fff2e8 0%, rgba(255,242,232,0) 58%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:30px 22px 42px}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:22px}
+  .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700;text-transform:uppercase;margin-bottom:7px}
+  h1{font-size:27px;line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}
+  .sub{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+  .meta{text-align:right;flex:0 0 auto;padding-top:4px}
+  .meta-row{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;box-shadow:0 0 0 4px rgba(22,163,74,.12)}
+  .meta-sub{font-size:11px;color:var(--faint);margin-top:5px}
+  .meta-time{font-size:11px;color:var(--faint);margin-top:4px;font-variant-numeric:tabular-nums}
+
+  .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .stat{
+    background:rgba(255,255,255,.85);border:1px solid rgba(230,233,240,.95);
+    border-radius:15px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.03);
+  }
+  .stat-label{font-size:12px;color:var(--muted);margin-bottom:7px}
+  .stat-value{font-size:27px;font-weight:750;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat-value.small{font-size:23px}
+  .stat-note{font-size:11.5px;color:var(--faint);margin-top:7px;line-height:1.5}
+  .water-track{
+    height:8px;border-radius:99px;margin-top:10px;position:relative;
+    background:linear-gradient(90deg,#12b76a 0 30%,#f59e0b 30% 70%,#f04438 70% 100%);
+    opacity:.9;
+  }
+  .water-track i{
+    position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;
+    background:#101828;left:0;transition:left .4s ease;box-shadow:0 0 0 2px #fff;
+  }
+
+  .verdict{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:14px;padding:14px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.03);
+  }
+  .verdict-left{display:flex;align-items:center;gap:10px}
+  .verdict-title{font-size:11px;color:var(--faint)}
+  .state-badge{
+    display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;
+    font-size:12px;font-weight:750;background:#eff4ff;color:#175cd3;border:1px solid #d1e0ff;
+  }
+  .state-badge.entry{background:#fef3f2;color:#b42318;border-color:#fecdca}
+  .state-badge.exit{background:#ecfdf3;color:#067647;border-color:#abefc6}
+  .state-badge.neutral{background:#f2f4f7;color:#475467;border-color:#e4e7ec}
+  .verdict-pos{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--muted)}
+  .verdict-pos b{font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
+  .verdict-text{flex:1;min-width:260px;font-size:12px;color:var(--muted);line-height:1.6}
+  .verdict-text b{color:var(--text)}
+
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:17px;
+    box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px 10px}
+  .panel-title{font-size:14px;font-weight:750}
+  .panel-note{font-size:11.5px;color:var(--faint);text-align:right}
+  .panel-foot{
+    display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    padding:10px 20px 13px;border-top:1px solid #f0f2f7;font-size:11px;color:var(--faint);
+  }
+  .chart{height:640px;width:100%}
+
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:900px}
+  thead th{
+    font-size:11px;color:#7c8799;font-weight:650;text-align:right;
+    padding:10px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:#fbfcfe;white-space:nowrap;
+  }
+  thead th:first-child{text-align:left;padding-left:20px}
+  tbody td{padding:13px 12px;border-bottom:1px solid #eef1f6;font-size:13px;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:#fafbfe}
+  tbody td:first-child{padding-left:20px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .up{color:var(--up)}
+  .down{color:var(--down)}
+  .flat{color:var(--muted)}
+  .etf-name{display:flex;flex-direction:column;gap:3px;min-width:170px}
+  .etf-name b{font-size:13.5px;font-weight:700}
+  .etf-code{font-size:10.5px;color:var(--faint);letter-spacing:.04em}
+  .strong{font-weight:750}
+
+  .bottom{display:grid;grid-template-columns:1.08fr .92fr;gap:14px;align-items:start}
+  .reason{padding:4px 20px 18px}
+  .reason-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f2f4f7;font-size:12.5px;line-height:1.65}
+  .reason-row:last-child{border-bottom:0}
+  .reason-label{flex:0 0 82px;color:var(--faint);font-size:11.5px}
+  .reason-value{flex:1;color:#344054}
+  .reason-value b{color:var(--text);font-variant-numeric:tabular-nums}
+  .reason-value .state-inline{font-weight:750}
+  .caveat{margin:0 20px 18px;padding:10px 12px;border-radius:10px;background:#fffaeb;border:1px solid #fedf89;color:#93370d;font-size:11.5px;line-height:1.6}
+
+  table.signals{min-width:520px}
+  table.signals .state-mini{font-weight:750;font-size:11px}
+  footer{margin-top:18px;color:var(--faint);font-size:11.5px;line-height:1.85}
+  footer p{margin:0}
+  .alert{margin:0 0 14px;padding:10px 14px;border-radius:11px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px;line-height:1.5}
+  .alert[hidden]{display:none}
+
+  .no-data{
+    max-width:520px;margin:18vh auto;background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:30px;text-align:center;color:var(--muted);line-height:1.8;box-shadow:var(--shadow);
+  }
+  .no-data code{background:#f2f4f7;padding:2px 6px;border-radius:5px;color:#344054}
+
+  @media (max-width:980px){
+    .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bottom{grid-template-columns:1fr}
+    .chart{height:560px}
+  }
+  @media (max-width:700px){
+    .wrap{padding:20px 13px 32px}
+    h1{font-size:22px}
+    .sub{font-size:12px}
+    .top{flex-direction:column;gap:10px}
+    .meta{text-align:left}
+    .summary{gap:9px}
+    .stat{padding:13px 14px;border-radius:13px}
+    .stat-value{font-size:23px}
+    .stat-value.small{font-size:20px}
+    .verdict{padding:12px 14px;gap:10px}
+    .verdict-text{min-width:100%;font-size:11.5px}
+    .chart{height:480px}
+    .panel-head{padding:14px 15px 8px}
+    .panel-note{max-width:46%;white-space:normal;line-height:1.4}
+    thead th,tbody td{padding-left:9px;padding-right:9px}
+    thead th:first-child,tbody td:first-child{padding-left:15px}
+    .reason{padding:2px 15px 16px}
+    .caveat{margin:0 15px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">CSI 300 · National Team Flow</div>
+      <h1>沪深300国家队监控</h1>
+      <p class="sub">510300 · 510310 · 510330 份额水位与申赎代理</p>
+    </div>
+    <div class="meta">
+      <div class="meta-row"><span class="dot"></span><span id="dataDate">--</span><span style="font-size:10px;color:#98a2b3">T+1</span></div>
+      <div class="meta-sub">ETF份额数据日期</div>
+      <div class="meta-time" id="generatedAt">--</div>
+    </div>
+  </header>
+
+  <div id="alert" class="alert" hidden></div>
+
+  <section class="summary">
+    <div class="stat">
+      <div class="stat-label">份额水位</div>
+      <div class="stat-value" id="waterVal">--</div>
+      <div class="water-track"><i id="waterMarker"></i></div>
+      <div class="stat-note" id="waterNote">--</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">5日净申赎</div>
+      <div class="stat-value" id="flow5Val">--</div>
+      <div class="stat-note" id="flow5Note">--</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">20日净申赎</div>
+      <div class="stat-value" id="flow20Val">--</div>
+      <div class="stat-note">份额变化 × 收盘价估算</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">沪深300</div>
+      <div class="stat-value small" id="indexVal">--</div>
+      <div class="stat-note" id="ddNote">--</div>
+    </div>
+  </section>
+
+  <section class="verdict">
+    <div class="verdict-left">
+      <span class="state-badge neutral" id="stateBadge">--</span>
+      <span class="verdict-title">规则判断</span>
+    </div>
+    <div class="verdict-pos"><span>参考战术仓位</span><b id="positionVal">--</b><span style="font-size:10px">上限 30%</span></div>
+    <div class="verdict-text" id="verdictText">--</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">份额水位 · 净申赎 · 评分</div>
+      <div class="panel-note">滚轮缩放 · 虚线 30%/70% · T+1</div>
+    </div>
+    <div id="mainChart" class="chart"></div>
+    <div class="panel-foot">
+      <span>水位 = 当前合计份额 / 近3年最高合计份额（前 60 个交易日为预热期）</span>
+      <span>净申赎 = Δ份额 × ETF 收盘价</span>
+      <span>510310 2024-09 份额合并已复权</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">三只沪深300ETF</div>
+      <div class="panel-note">按最新份额占比</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ETF</th>
+            <th class="num">份额(亿份)</th>
+            <th class="num">1日</th>
+            <th class="num">5日</th>
+            <th class="num">20日</th>
+            <th class="num">收盘价</th>
+            <th class="num">当日净申赎(亿)</th>
+            <th class="num">5日(亿)</th>
+            <th class="num">20日(亿)</th>
+            <th class="num">占比</th>
+          </tr>
+        </thead>
+        <tbody id="etfBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="bottom">
+    <section class="panel">
+      <div class="panel-head"><div class="panel-title">判断依据</div><div class="panel-note">规则化解读</div></div>
+      <div class="reason" id="reason"></div>
+      <div class="caveat">份额变化是全市场申赎代理，可能混入套利、做市和其他机构行为，不等于国家队精确持仓。本页仅用于研究，不构成投资建议。</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div class="panel-title">最近状态变化</div><div class="panel-note">规则状态切换</div></div>
+      <div class="table-wrap">
+        <table class="signals">
+          <thead><tr><th>日期</th><th>判断</th><th class="num">水位</th><th class="num">5日净申赎(亿)</th><th class="num">沪深300</th></tr></thead>
+          <tbody id="signalBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p>数据：上交所 ETF 份额（T+1）+ 腾讯财经日线。份额为全市场申赎代理，不等于国家队精确持仓。</p>
+    <p>更新：运行 <code>run.bat</code>，或 <code>python monitor.py --start 2024-06-01</code>。免费公开数据可能延迟或中断。</p>
+  </footer>
+</div>
+
+<script src="echarts.min.js"></script>
+<script>
+window.__NT_BOOT = function () {
+  'use strict';
+  if (window.__NT_BOOTED) return;
+  window.__NT_BOOTED = true;
+
+  if (!window.NT_DATA) {
+    document.body.innerHTML = '<div class="no-data">未找到 <b>national_team_data.js</b><br>请先运行 <code>python monitor.py --start 2024-06-01</code></div>';
+    return;
+  }
+  if (typeof echarts === 'undefined') {
+    document.body.innerHTML = '<div class="no-data">图表库 <b>echarts.min.js</b> 未加载<br>请确认文件与 dashboard.html 在同一目录。</div>';
+    return;
+  }
+
+  var D = window.NT_DATA;
+  var M = D.meta;
+  var L = D.latest;
+  var S = D.series;
+
+  function fmt(n, d) {
+    if (n === null || n === undefined || !isFinite(n)) return '--';
+    return Number(n).toFixed(d === undefined ? 2 : d);
+  }
+  function signed(n, d) {
+    if (n === null || n === undefined || !isFinite(n)) return '--';
+    var x = Number(n);
+    var p = d === undefined ? 2 : d;
+    return (x > 0 ? '+' : '') + x.toFixed(p);
+  }
+  function cls(n) {
+    return n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
+  }
+  function color(n) {
+    return n > 0 ? 'var(--up)' : n < 0 ? 'var(--down)' : 'var(--muted)';
+  }
+  function stateClass(s) {
+    if (s.indexOf('入场') >= 0) return 'entry';
+    if (s.indexOf('减仓') >= 0 || s.indexOf('退出') >= 0) return 'exit';
+    return 'neutral';
+  }
+  function setClass(el, base, n) {
+    el.className = base + ' ' + cls(n);
+  }
+
+  // 头部
+  document.getElementById('dataDate').textContent = M.data_date;
+  document.getElementById('generatedAt').textContent = '生成于 ' + M.generated_at;
+
+  // 数据过期提醒
+  try {
+    var d = new Date(M.data_date + 'T00:00:00');
+    var days = (Date.now() - d.getTime()) / 86400000;
+    if (days > 7) {
+      var alertEl = document.getElementById('alert');
+      alertEl.hidden = false;
+      alertEl.textContent = '数据日期距今已超过 7 天，可能未更新。请运行 run.bat 或 python monitor.py 后刷新页面。';
+    }
+  } catch (e) { /* ignore */ }
+
+  // 概要卡片
+  document.getElementById('waterVal').textContent = fmt(L.water, 2) + '%';
+  document.getElementById('waterMarker').style.left = Math.max(0, Math.min(100, L.water)) + '%';
+  document.getElementById('waterNote').textContent =
+    '当前 ' + fmt(L.total_shares, 2) + ' 亿份 / 峰值 ' + fmt(L.peak_shares, 2) + ' 亿份（' + L.peak_date + '）';
+
+  var f5 = document.getElementById('flow5Val');
+  f5.textContent = signed(L.flow_5, 2) + ' 亿';
+  setClass(f5, 'stat-value', L.flow_5);
+  document.getElementById('flow5Note').textContent =
+    '当日 ' + signed(L.flow_1, 2) + ' 亿 · 20日 ' + signed(L.flow_20, 2) + ' 亿';
+
+  var f20 = document.getElementById('flow20Val');
+  f20.textContent = signed(L.flow_20, 2) + ' 亿';
+  setClass(f20, 'stat-value', L.flow_20);
+
+  document.getElementById('indexVal').textContent = fmt(L.csi300, 2);
+  document.getElementById('ddNote').textContent = '较一年高点 ' + signed(L.dd, 2) + '%';
+
+  // 判断
+  var badge = document.getElementById('stateBadge');
+  badge.textContent = L.state;
+  badge.className = 'state-badge ' + stateClass(L.state);
+  document.getElementById('positionVal').textContent = L.position + '%';
+
+  var zone = L.water < 30 ? '低位' : L.water < 70 ? '中位' : '高位';
+  var flowDir = L.flow_5 >= 0 ? '净流入' : '净流出';
+  document.getElementById('verdictText').innerHTML =
+    '水位 <b>' + fmt(L.water, 1) + '%</b>（' + zone + '）；5日' + flowDir + ' <b>' +
+    signed(L.flow_5, 1) + ' 亿</b>，20日 <b>' + signed(L.flow_20, 1) + ' 亿</b>；' +
+    '沪深300 较一年高点 <b>' + signed(L.dd, 1) + '%</b>。规则判断为“<b>' + L.state +
+    '</b>”，参考仓位 <b>' + L.position + '%</b>。';
+
+  // 判断依据
+  document.getElementById('reason').innerHTML =
+    '<div class="reason-row"><div class="reason-label">份额水位</div><div class="reason-value">' +
+      '<b>' + fmt(L.water, 2) + '%</b>，处于<b>' + zone + '</b>。当前 ' + fmt(L.total_shares, 1) +
+      ' 亿份，近3年峰值 ' + fmt(L.peak_shares, 1) + ' 亿份（' + L.peak_date + '）。' +
+      '合计市值约 <b>' + fmt(L.total_aum, 0) + ' 亿元</b>。' +
+    '</div></div>' +
+    '<div class="reason-row"><div class="reason-label">资金流向</div><div class="reason-value">' +
+      '5日 <b class="' + cls(L.flow_5) + '">' + signed(L.flow_5, 2) + ' 亿元</b>，20日 <b class="' +
+      cls(L.flow_20) + '">' + signed(L.flow_20, 2) + ' 亿元</b>。' +
+      '20日累计为' + (L.flow_20 >= 0 ? '净申购' : '净赎回') + '，' +
+      (L.flow_20 >= 0 ? '资金明显回流。' : '资金持续流出。') +
+    '</div></div>' +
+    '<div class="reason-row"><div class="reason-label">市场环境</div><div class="reason-value">' +
+      '沪深300 <b>' + fmt(L.csi300, 2) + '</b>，较一年高点 <b class="' + cls(L.dd) + '">' +
+      signed(L.dd, 2) + '%</b>；入场分 <b>' + fmt(L.entry, 1) + '</b>，出场分 <b>' +
+      fmt(L.exit, 1) + '</b>。' +
+    '</div></div>' +
+    '<div class="reason-row"><div class="reason-label">规则结论</div><div class="reason-value">' +
+      '当前判断 <b class="state-inline">' + L.state + '</b>，参考战术仓位 <b>' + L.position +
+      '%</b>（上限 30%）。状态是规则化代理，不是精确持仓。' +
+    '</div></div>';
+
+  // ETF 表
+  var etfBody = document.getElementById('etfBody');
+  etfBody.innerHTML = D.etfs.map(function (e) {
+    return '<tr>' +
+      '<td><div class="etf-name"><b>' + e.name + '</b><span class="etf-code">SH' + e.code + '</span></div></td>' +
+      '<td class="num strong">' + fmt(e.shares, 2) + '</td>' +
+      '<td class="num ' + cls(e.shares_1d) + '">' + (e.shares_1d === null ? '--' : signed(e.shares_1d, 2) + '%') + '</td>' +
+      '<td class="num ' + cls(e.shares_5d) + '">' + (e.shares_5d === null ? '--' : signed(e.shares_5d, 2) + '%') + '</td>' +
+      '<td class="num ' + cls(e.shares_20d) + '">' + (e.shares_20d === null ? '--' : signed(e.shares_20d, 2) + '%') + '</td>' +
+      '<td class="num">' + fmt(e.close, 3) + '</td>' +
+      '<td class="num ' + cls(e.flow_1) + '">' + signed(e.flow_1, 2) + '</td>' +
+      '<td class="num ' + cls(e.flow_5) + '">' + signed(e.flow_5, 2) + '</td>' +
+      '<td class="num ' + cls(e.flow_20) + '">' + signed(e.flow_20, 2) + '</td>' +
+      '<td class="num">' + fmt(e.weight, 2) + '%</td>' +
+      '</tr>';
+  }).join('');
+
+  // 状态变化
+  var signalBody = document.getElementById('signalBody');
+  if (!D.signals || !D.signals.length) {
+    signalBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#98a2b3;padding:26px 0">暂无状态变化</td></tr>';
+  } else {
+    signalBody.innerHTML = D.signals.slice().reverse().map(function (s) {
+      return '<tr>' +
+        '<td>' + s.date + '</td>' +
+        '<td><span class="state-mini ' + (s.state.indexOf('入场') >= 0 ? 'up' : (s.state.indexOf('减仓') >= 0 || s.state.indexOf('退出') >= 0 ? 'down' : 'flat')) + '">' + s.state + '</span></td>' +
+        '<td class="num">' + fmt(s.water, 2) + '%</td>' +
+        '<td class="num ' + cls(s.flow_5) + '">' + signed(s.flow_5, 2) + ' 亿</td>' +
+        '<td class="num">' + fmt(s.csi300, 2) + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // 图表
+  var chartEl = document.getElementById('mainChart');
+  var chart = echarts.init(chartEl, null, { renderer: 'canvas' });
+  var dates = S.dates;
+
+  function tooltip(params) {
+    var p = null;
+    for (var i = 0; i < params.length; i++) {
+      if (params[i].seriesName === '份额水位') { p = params[i]; break; }
+    }
+    if (!p) return '';
+    var i = p.dataIndex;
+    var water = S.water[i];
+    var csi = S.csi300[i];
+    var f1 = S.flow_1[i];
+    var f5 = S.flow_5[i];
+    var f20 = S.flow_20[i];
+    var en = S.entry[i];
+    var ex = S.exit[i];
+    return '<div style="font-weight:700;margin-bottom:5px">' + dates[i] + '</div>' +
+      '<div style="display:grid;grid-template-columns:auto auto;gap:2px 18px">' +
+        '<span>份额水位 <b>' + (water === null ? '--' : water.toFixed(2) + '%') + '</b></span>' +
+        '<span>沪深300 <b>' + (csi === null ? '--' : csi.toFixed(2)) + '</b></span>' +
+        '<span>当日净申赎 <b style="color:' + color(f1) + '">' + signed(f1, 2) + ' 亿</b></span>' +
+        '<span>5日累计 <b style="color:' + color(f5) + '">' + signed(f5, 2) + ' 亿</b></span>' +
+        '<span>20日累计 <b style="color:' + color(f20) + '">' + signed(f20, 2) + ' 亿</b></span>' +
+        '<span>入场/出场 <b>' + (en === null ? '--' : en.toFixed(1)) + ' / ' + (ex === null ? '--' : ex.toFixed(1)) + '</b></span>' +
+      '</div>';
+  }
+
+  var option = {
+    animation: false,
+    textStyle: {
+      fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif'
+    },
+    legend: {
+      top: 4, left: 14, type: 'scroll', itemWidth: 12, itemHeight: 6,
+      textStyle: { color: '#667085', fontSize: 10 },
+      data: ['份额水位', '沪深300', '每日净申赎', '5日累计', '入场分', '出场分']
+    },
+    axisPointer: {
+      link: [{ xAxisIndex: 'all' }],
+      label: { backgroundColor: '#344054' }
+    },
+    tooltip: {
+      trigger: 'axis',
+      confine: true,
+      axisPointer: { type: 'cross', label: { backgroundColor: '#344054' } },
+      backgroundColor: 'rgba(255,255,255,.97)',
+      borderColor: '#e6e9f0',
+      borderWidth: 1,
+      padding: 10,
+      textStyle: { color: '#101828', fontSize: 12 },
+      formatter: tooltip
+    },
+    grid: [
+      { left: 60, right: 62, top: 42, height: '29%' },
+      { left: 60, right: 22, top: '48%', height: '17%' },
+      { left: 60, right: 22, top: '73%', height: '16%' }
+    ],
+    xAxis: [
+      {
+        type: 'category', data: dates, gridIndex: 0, boundaryGap: true,
+        axisLine: { lineStyle: { color: '#e6e9f0' } }, axisTick: { show: false },
+        axisLabel: { show: false }, splitLine: { show: false }
+      },
+      {
+        type: 'category', data: dates, gridIndex: 1, boundaryGap: true,
+        axisLine: { lineStyle: { color: '#e6e9f0' } }, axisTick: { show: false },
+        axisLabel: { show: false }, splitLine: { show: false }
+      },
+      {
+        type: 'category', data: dates, gridIndex: 2, boundaryGap: true,
+        axisLine: { lineStyle: { color: '#e6e9f0' } }, axisTick: { show: false },
+        axisLabel: { show: true, color: '#98a2b3', fontSize: 10, hideOverlap: true },
+        splitLine: { show: false }
+      }
+    ],
+    yAxis: [
+      {
+        type: 'value', gridIndex: 0, min: 0, max: 100,
+        axisLabel: { formatter: '{value}%', color: '#98a2b3', fontSize: 10 },
+        splitLine: { lineStyle: { color: '#f0f2f7' } }, axisLine: { show: false }
+      },
+      {
+        type: 'value', gridIndex: 0, position: 'right', scale: true,
+        axisLabel: { color: '#98a2b3', fontSize: 10 },
+        splitLine: { show: false }, axisLine: { show: false }
+      },
+      {
+        type: 'value', gridIndex: 1, scale: true,
+        axisLabel: {
+          color: '#98a2b3', fontSize: 9,
+          formatter: function (v) { return v >= 10000 ? (v / 10000).toFixed(0) + '万' : v; }
+        },
+        splitLine: { lineStyle: { color: '#f0f2f7' } }, axisLine: { show: false }
+      },
+      {
+        type: 'value', gridIndex: 2, min: 0, max: 100,
+        axisLabel: { color: '#98a2b3', fontSize: 9 },
+        splitLine: { lineStyle: { color: '#f0f2f7' } }, axisLine: { show: false }
+      }
+    ],
+    dataZoom: [{ type: 'inside', xAxisIndex: [0, 1, 2], start: 0, end: 100 }],
+    graphic: [
+      { type: 'text', left: 62, top: '45.6%', style: { text: '净申赎（亿元）', fill: '#98a2b3', font: '10px sans-serif' } },
+      { type: 'text', left: 62, top: '70.6%', style: { text: '评分（0-100）', fill: '#98a2b3', font: '10px sans-serif' } }
+    ],
+    series: [
+      {
+        name: '份额水位', type: 'line', data: S.water,
+        xAxisIndex: 0, yAxisIndex: 0, showSymbol: false, smooth: false,
+        lineStyle: { width: 2, color: '#2563eb' },
+        itemStyle: { color: '#2563eb' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(37,99,235,.18)' },
+            { offset: 1, color: 'rgba(37,99,235,.01)' }
+          ])
+        },
+        markLine: {
+          symbol: 'none', silent: true,
+          lineStyle: { color: '#cbd5e1', type: 'dashed', width: 1 },
+          label: { show: false },
+          data: [{ yAxis: 30 }, { yAxis: 70 }]
+        },
+        markPoint: {
+          symbol: 'circle', symbolSize: 6,
+          label: { show: false },
+          data: [
+            { type: 'max', name: '峰值', itemStyle: { color: '#2563eb' } },
+            {
+              type: 'min', name: '低位', itemStyle: { color: '#079455' },
+              label: { show: true, position: 'right', fontSize: 10, color: '#079455' }
+            }
+          ]
+        }
+      },
+      {
+        name: '沪深300', type: 'line', data: S.csi300,
+        xAxisIndex: 0, yAxisIndex: 1, showSymbol: false,
+        lineStyle: { width: 1.6, color: '#98a2b3' },
+        itemStyle: { color: '#98a2b3' }
+      },
+      {
+        name: '每日净申赎', type: 'bar', data: S.flow_1,
+        xAxisIndex: 1, yAxisIndex: 2, barMaxWidth: 6,
+        itemStyle: {
+          color: function (p) { return p.value >= 0 ? '#ef4444' : '#10b981'; }
+        }
+      },
+      {
+        name: '5日累计', type: 'line', data: S.flow_5,
+        xAxisIndex: 1, yAxisIndex: 2, showSymbol: false,
+        lineStyle: { width: 1.4, color: '#f59e0b' },
+        itemStyle: { color: '#f59e0b' }
+      },
+      {
+        name: '入场分', type: 'line', data: S.entry,
+        xAxisIndex: 2, yAxisIndex: 3, showSymbol: false,
+        lineStyle: { width: 1.4, color: '#d92d20' },
+        itemStyle: { color: '#d92d20' }
+      },
+      {
+        name: '出场分', type: 'line', data: S.exit,
+        xAxisIndex: 2, yAxisIndex: 3, showSymbol: false,
+        lineStyle: { width: 1.4, color: '#079455' },
+        itemStyle: { color: '#079455' }
+      }
+    ]
+  };
+
+  chart.setOption(option);
+  chart.resize();
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { chart.resize(); }, 150);
+  });
+};
+</script>
+<script>
+(function () {
+  var s = document.createElement('script');
+  s.src = 'national_team_data.js?_=' + Date.now();
+  s.onload = s.onerror = function () {
+    if (window.__NT_BOOT) window.__NT_BOOT();
+  };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

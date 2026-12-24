@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究台 · 个人投资研究</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --line:#e6e9f0; --text:#101828; --muted:#667085; --faint:#98a2b3;
+    --accent:#2563eb; --shadow:0 1px 2px rgba(16,24,40,.04), 0 12px 32px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 480px at 12% -12%, #e6efff 0%, rgba(230,239,255,0) 62%),
+      radial-gradient(900px 420px at 100% 0%, #e9f7f0 0%, rgba(233,247,240,0) 58%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 22px 60px}
+  .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700;text-transform:uppercase;margin-bottom:8px}
+  h1{font-size:30px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+  .lead{margin:0;color:var(--muted);font-size:14px;line-height:1.7;max-width:640px}
+  .clock{text-align:right;flex:0 0 auto;font-size:13px;color:var(--muted);font-weight:600}
+  .clock b{font-size:20px;font-weight:750;letter-spacing:.03em;color:var(--text);font-variant-numeric:tabular-nums}
+
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:30px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .card{
+    display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:22px 22px 20px;box-shadow:var(--shadow);text-decoration:none;color:inherit;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;position:relative;overflow:hidden;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 4px 10px rgba(16,24,40,.06), 0 20px 44px rgba(16,24,40,.10);border-color:#d3d9e4}
+  .card .tag{display:inline-flex;align-self:flex-start;font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:4px 9px;border-radius:999px;margin-bottom:14px;color:#fff}
+  .card .icon{font-size:26px;margin-bottom:12px}
+  .card h2{font-size:17px;margin:0 0 8px;font-weight:750;letter-spacing:-.01em}
+  .card p{font-size:12.5px;color:var(--muted);line-height:1.65;margin:0 0 16px;flex:1}
+  .card .go{font-size:12.5px;color:var(--accent);font-weight:700;display:inline-flex;align-items:center;gap:5px}
+  .card .go::after{content:"→"}
+  .badge{position:absolute;top:0;right:0;font-size:10px;font-weight:700;padding:5px 10px;color:#fff;border-bottom-left-radius:12px}
+
+  .t-bank{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+  .t-pp{background:linear-gradient(135deg,#7c3aed,#6d28d9)}
+  .t-team{background:linear-gradient(135deg,#0891b2,#0e7490)}
+  .t-future{background:linear-gradient(135deg,#98a2b3,#667085)}
+  .badge-future{background:#98a2b3}
+
+  footer{margin-top:36px;color:var(--faint);font-size:11.5px;line-height:1.7}
+  @media(max-width:900px){ .grid{grid-template-columns:1fr 1fr} }
+  @media(max-width:600px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <div class="eyebrow">Personal Research Hub</div>
+      <h1>研究台</h1>
+      <p class="lead">个人投资研究的一级入口。各模块为独立二级页面，覆盖银行股息、资产配置回测、市场监控等方向。</p>
+    </div>
+    <div class="clock" id="clock">北京时间 <b>--:--:--</b></div>
+  </header>
+
+  <section class="grid">
+    <a class="card" href="permanent_portfolio.html">
+      <span class="tag t-pp">资产配置</span>
+      <div class="icon">⚖️</div>
+      <h2>哈利布朗永久投资组合</h2>
+      <p>股票 · 长期债券 · 黄金 · 现金各 25%。三种币种变体（纯人民币+港股通 / 纯美元 / 不限币种），再平衡频率可调，2013 至今回测。</p>
+      <span class="go">进入</span>
+    </a>
+
+    <a class="card" href="bank_dashboard.html">
+      <span class="tag t-bank">银行股息</span>
+      <div class="icon">🏦</div>
+      <h2>国有银行股息率看板</h2>
+      <p>中国总资产前 10 大银行（6 家国有大行 + 4 家股份制）股息率实时对比、分红同比、K 线与股息率走势。</p>
+      <span class="go">进入</span>
+    </a>
+
+    <a class="card" href="national_team/dashboard.html">
+      <span class="tag t-team">市场监控</span>
+      <div class="icon">🛡️</div>
+      <h2>沪深300 · 国家队监控</h2>
+      <p>跟踪"国家队"资金在沪深300 上的动向与指标，辅助观察市场关键位置的资金行为。</p>
+      <span class="go">进入</span>
+    </a>
+
+    <div class="card" style="cursor:default">
+      <span class="tag t-future">敬请期待</span>
+      <div class="icon">🧩</div>
+      <h2>更多模块</h2>
+      <p>后续可挂入：指数估值（CAPE）、股债性价比、行业轮动、基金筛选等研究模块。</p>
+      <span class="go" style="color:#98a2b3">待添加</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>各二级页面数据来源与更新频率以页面内说明为准。本页仅用于个人研究，不构成投资建议。</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  function tick(){
+    var parts = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Shanghai', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).formatToParts(new Date());
+    var h='',m='',s='';
+    parts.forEach(function(p){ if(p.type==='hour')h=p.value; if(p.type==='minute')m=p.value; if(p.type==='second')s=p.value; });
+    document.getElementById('clock').innerHTML = '北京时间 <b>'+h+':'+m+':'+s+'</b>';
+  }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

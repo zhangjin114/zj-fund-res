@@ -1,0 +1,23 @@
+# ===== 白名单：只发布站点文件，其余（研究脚本/数据/抓取实验）一律不公开 =====
+
+# 忽略根目录下所有内容
+/*
+
+# 保留仓库基础文件
+!/.gitignore
+!/README.md
+
+# 保留站点文件（根目录）
+!/index.html
+!/permanent_portfolio.html
+!/bank_dashboard.html
+!/pp_data.js
+!/echarts.min.js
+!/fetch_pp_data.py
+
+# 保留 national_team 站点文件
+!/national_team/
+/national_team/*
+!/national_team/dashboard.html
+!/national_team/national_team_data.js
+!/national_team/echarts.min.js
