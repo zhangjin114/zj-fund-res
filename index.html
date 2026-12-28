@@ -62,7 +62,7 @@
   .sec-head .cnt{font-size:11.5px;color:var(--faint);font-weight:600}
 
   /* ===== 研究台 ===== */
-  .research-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .research-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   .r-card{
     display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;
     padding:20px;text-decoration:none;color:inherit;
@@ -73,6 +73,7 @@
   .r-pp .r-ico{background:#f1ebff}
   .r-bank .r-ico{background:#e8f1ff}
   .r-team .r-ico{background:#e6f7fb}
+  .r-city .r-ico{background:#e8f7ee}
   .r-card h3{font-size:15px;margin:0 0 6px;font-weight:750;letter-spacing:-.01em}
   .r-card p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:0 0 14px;flex:1}
   .r-go{font-size:12.5px;font-weight:700;color:var(--accent)}
@@ -154,7 +155,7 @@
 
   <!-- 研究台 -->
   <section class="section" id="research">
-    <div class="sec-head"><h2>研究台</h2><span class="cnt">3 个模块</span></div>
+    <div class="sec-head"><h2>研究台</h2><span class="cnt">4 个模块</span></div>
     <div class="research-grid">
       <a class="r-card r-pp" href="permanent_portfolio.html">
         <span class="r-ico">⚖️</span>
@@ -172,6 +173,12 @@
         <span class="r-ico">🛡️</span>
         <h3>沪深300 · 国家队监控</h3>
         <p>跟踪"国家队"资金在沪深300 上的份额与申赎动向，观察关键位置的资金行为。</p>
+        <span class="r-go">进入</span>
+      </a>
+      <a class="r-card r-city" href="livable_cities.html">
+        <span class="r-ico">🏙️</span>
+        <h3>宜居城市筛选器</h3>
+        <p>全国 GDP 前 100 城市，按经济、医疗、商业、气候、房价五维筛选；地图可点，权重可调。</p>
         <span class="r-go">进入</span>
       </a>
     </div>

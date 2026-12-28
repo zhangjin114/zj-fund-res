@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宜居城市筛选器 · 我的主页</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --line:#e7e9ee; --text:#111827; --muted:#6b7280; --faint:#9ca3af;
+    --accent:#2563eb; --accent-strong:#1d4ed8;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 28px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:radial-gradient(900px 400px at 50% -8%, #e6efff 0%, rgba(230,239,255,0) 60%), var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .page{max-width:1260px;margin:0 auto;padding:22px 20px 56px}
+
+  /* 顶部 */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none;margin-bottom:8px}
+  .back:hover{text-decoration:underline}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6}
+  .badge-time{font-size:11.5px;font-weight:700;color:var(--muted);background:#eef1f6;border-radius:999px;padding:5px 11px;white-space:nowrap}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+  .card-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;font-weight:800;letter-spacing:-.01em;flex-wrap:wrap}
+  .card-head .hint{font-weight:600;font-size:11.5px;color:var(--faint)}
+  .card-head .hint.right{margin-left:auto}
+
+  .section{margin-top:14px}
+
+  /* 筛选 */
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px 12px;align-items:end}
+  .f{display:flex;flex-direction:column;gap:4px}
+  .f label{font-size:11px;font-weight:700;color:var(--muted)}
+  .f select,.f input{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 8px;font-size:13px;background:#fbfcfe;color:var(--text);font-family:inherit;outline:none;width:100%}
+  .f select:focus,.f input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12);background:#fff}
+  .f.q{grid-column:span 2}
+  .btn-reset{height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0 12px}
+  .btn-reset:hover{border-color:#c7d2fe;color:var(--accent)}
+
+  /* 权重 */
+  .weights-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px 16px}
+  .w-item{display:flex;align-items:center;gap:8px;font-size:12px}
+  .w-item .lbl{width:66px;color:var(--muted);font-weight:700;flex:0 0 auto}
+  .w-item input[type=range]{flex:1;min-width:0;accent-color:#2563eb}
+  .w-item b{width:28px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .presets button{font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--muted);font-weight:700;font-family:inherit}
+  .presets button:hover{border-color:#bcd0f8;color:var(--accent)}
+
+  /* 主体两栏 */
+  .main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+  .col-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+  #map{width:100%;height:470px}
+  .map-foot{font-size:11px;color:var(--faint);margin-top:6px;line-height:1.5}
+
+  /* 列表 */
+  .table-wrap{max-height:600px;overflow:auto;margin:0 -4px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{position:sticky;top:0;z-index:1;background:#fff;text-align:left;padding:8px 6px;font-size:11px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+  thead th:hover{color:var(--accent)}
+  thead th .arr{font-size:9px;margin-left:2px}
+  tbody td{padding:7px 6px;border-bottom:1px solid #f1f3f7;white-space:nowrap}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#f7f9fc}
+  tbody tr.sel{background:#eff6ff}
+  .c-name{font-weight:750}
+  .c-prov{font-size:10.5px;color:var(--faint);margin-top:1px}
+  .sc b{color:var(--accent)}
+  .yes{color:#16a34a;font-weight:800}
+  .no{color:#c8ccd4}
+  .empty{padding:24px 8px;text-align:center;color:var(--faint);font-size:12.5px}
+
+  /* 详情 */
+  .detail-hint{font-size:12.5px;color:var(--faint);line-height:1.7;padding:6px 2px}
+  .d-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .d-name{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .d-prov{font-size:12px;color:var(--muted);font-weight:600}
+  .d-score{margin-left:auto;font-size:12px;color:var(--muted)}
+  .d-score b{font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .bar-row{display:grid;grid-template-columns:44px 1fr 62px;gap:8px;align-items:center;margin:7px 0;font-size:12px}
+  .bar-row .bl{color:var(--muted);font-weight:700}
+  .bar-wrap{height:8px;border-radius:999px;background:#eef1f6;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#60a5fa,#2563eb)}
+  .bar-row .bv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:12px}
+  .d-raw{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted);line-height:1.9}
+  .d-raw b{color:var(--text)}
+
+  details.note{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:12px;color:var(--muted);line-height:1.75}
+  details.note summary{cursor:pointer;font-weight:700;color:var(--text)}
+  details.note p{margin:8px 0 0}
+
+  @media(max-width:980px){
+    .main{grid-template-columns:1fr}
+    .table-wrap{max-height:480px}
+  }
+  @media(max-width:560px){
+    .f.q{grid-column:span 1}
+    #map{height:380px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← 返回主页</a>
+      <h1>宜居城市筛选器</h1>
+      <p class="sub">在全国 GDP 前 100 城市中，按经济、医疗、商业、气候、房价五个维度筛选，综合宜居分权重可调。</p>
+    </div>
+    <span class="badge-time">数据口径 · 2025 GDP / 2026 气候·房价</span>
+  </div>
+
+  <!-- 筛选条 -->
+  <section class="card section">
+    <div class="card-head">筛选条件 <span class="hint">点地图省份可快速筛选；结果实时联动</span></div>
+    <div class="controls">
+      <div class="f q"><label>搜索城市 / 省份</label><input id="fQ" type="search" placeholder="如：杭州、广东" autocomplete="off"></div>
+      <div class="f"><label>省份</label><select id="fProv"></select></div>
+      <div class="f"><label>GDP 排名</label>
+        <select id="fGdp">
+          <option value="0">全部（前100）</option>
+          <option value="50">前 50</option>
+          <option value="30">前 30</option>
+          <option value="10">前 10</option>
+        </select>
+      </div>
+      <div class="f"><label>三甲医院</label>
+        <select id="fHosp">
+          <option value="0">不限</option>
+          <option value="10">≥ 10 家</option>
+          <option value="20">≥ 20 家</option>
+          <option value="30">≥ 30 家</option>
+          <option value="40">≥ 40 家</option>
+        </select>
+      </div>
+      <div class="f"><label>山姆超市</label>
+        <select id="fSam">
+          <option value="all">全部</option>
+          <option value="yes">有山姆</option>
+          <option value="no">无山姆</option>
+        </select>
+      </div>
+      <div class="f"><label>年均温</label>
+        <select id="fTavg">
+          <option value="0">不限</option>
+          <option value="10">≥ 10℃</option>
+          <option value="15">≥ 15℃</option>
+          <option value="20">≥ 20℃</option>
+        </select>
+      </div>
+      <div class="f"><label>冬季 1月</label>
+        <select id="fJan">
+          <option value="-99">不限</option>
+          <option value="0">≥ 0℃ 冬不冷</option>
+          <option value="8">≥ 8℃</option>
+          <option value="12">≥ 12℃</option>
+        </select>
+      </div>
+      <div class="f"><label>夏季 7月</label>
+        <select id="fJul">
+          <option value="99">不限</option>
+          <option value="25">≤ 25℃ 夏凉</option>
+          <option value="28">≤ 28℃</option>
+          <option value="30">≤ 30℃</option>
+        </select>
+      </div>
+      <div class="f"><label>房价上限</label>
+        <select id="fPrice">
+          <option value="0">不限</option>
+          <option value="8000">≤ 0.8 万/㎡</option>
+          <option value="10000">≤ 1.0 万/㎡</option>
+          <option value="15000">≤ 1.5 万/㎡</option>
+          <option value="20000">≤ 2.0 万/㎡</option>
+          <option value="30000">≤ 3.0 万/㎡</option>
+        </select>
+      </div>
+      <div class="f"><label>&nbsp;</label><button class="btn-reset" id="btnReset">重置筛选</button></div>
+    </div>
+  </section>
+
+  <!-- 权重 -->
+  <section class="card section">
+    <div class="card-head">综合宜居分 · 权重设置
+      <span class="hint">拖动滑块实时重排</span>
+      <div class="presets">
+        <button data-preset="balanced">均衡</button>
+        <button data-preset="medical">医疗优先</button>
+        <button data-preset="climate">气候舒适</button>
+        <button data-preset="price">低房价</button>
+        <button data-preset="econ">经济强</button>
+      </div>
+    </div>
+    <div class="weights-grid">
+      <div class="w-item"><span class="lbl">经济(GDP)</span><input type="range" min="0" max="100" value="20" data-w="econ"><b id="wv-econ">20</b></div>
+      <div class="w-item"><span class="lbl">医疗</span><input type="range" min="0" max="100" value="20" data-w="hospital"><b id="wv-hospital">20</b></div>
+      <div class="w-item"><span class="lbl">商业(山姆)</span><input type="range" min="0" max="100" value="10" data-w="sam"><b id="wv-sam">10</b></div>
+      <div class="w-item"><span class="lbl">气候</span><input type="range" min="0" max="100" value="25" data-w="climate"><b id="wv-climate">25</b></div>
+      <div class="w-item"><span class="lbl">房价</span><input type="range" min="0" max="100" value="25" data-w="price"><b id="wv-price">25</b></div>
+    </div>
+  </section>
+
+  <!-- 地图 + 列表 -->
+  <div class="main">
+    <div class="col-left">
+      <div class="card">
+        <div class="card-head">中国地图 <span class="hint" id="mapHint">点省份筛选 · 点城市看详情</span></div>
+        <div id="map"></div>
+        <div class="map-foot">颜色越绿表示综合宜居分越高；滚轮/拖动可缩放平移。</div>
+      </div>
+      <div class="card" id="detail">
+        <div class="detail-hint">点击地图上的城市点，或右侧列表中的某一行，查看五维评分与原始数据。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">城市列表 <span class="hint" id="count"></span> <span class="hint right">点表头排序 · 点行看详情</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-k="name">城市</th>
+              <th data-k="score">综合分</th>
+              <th data-k="gdp">GDP(亿)</th>
+              <th data-k="hospital">三甲</th>
+              <th data-k="sam">山姆</th>
+              <th data-k="tAvg">年均℃</th>
+              <th data-k="price">房价</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <details class="note">
+    <summary>数据口径与免责声明</summary>
+    <p>样本为 <b>2025 年 GDP 全国前 100 城市</b>。GDP 前 50 名取各市统计公报口径，51-100 名为公开榜单汇总的约数；三甲医院数量、二手房均价均为公开数据近似汇总，仅供比较参考；气温为多年平均（年均温、1 月均温、7 月均温）；山姆超市按 2026 年 11 月门店覆盖城市（是/否）。</p>
+    <p>综合宜居分由五维标准化后加权求和（0-100），权重可调，仅代表一种可选排序，<b>不构成任何购房或择居建议</b>。数据更新时间：2026-12。</p>
+  </details>
+</div>
+
+<script src="echarts.min.js"></script>
+<script src="cities.js"></script>
+<script src="china_geo.js"></script>
+<script>
+(function(){
+  var CITIES = window.CITY_DATA.cities;
+  var cityByName = {};
+  CITIES.forEach(function(c){ cityByName[c.name] = c; });
+
+  // ---------- 标准化得分（0-100）----------
+  var gdpMin = Math.min.apply(null, CITIES.map(function(c){return c.gdp;})),
+      gdpMax = Math.max.apply(null, CITIES.map(function(c){return c.gdp;})),
+      logGdpMin = Math.log(gdpMin), logGdpMax = Math.log(gdpMax),
+      hospMax = Math.max.apply(null, CITIES.map(function(c){return c.hospital;})),
+      priceMin = Math.min.apply(null, CITIES.map(function(c){return c.price;})),
+      priceMax = Math.max.apply(null, CITIES.map(function(c){return c.price;})),
+      logPriceMin = Math.log(priceMin), logPriceMax = Math.log(priceMax);
+
+  function climateScore(c){
+    var s = 100
+      - Math.abs(c.tAvg - 15) * 2.5
+      - Math.max(0, c.tJul - 28) * 4
+      - Math.max(0, -c.tJan) * 2.5
+      - Math.max(0, c.tJan - 12) * 2;
+    return Math.max(0, Math.min(100, s));
+  }
+
+  CITIES.forEach(function(c){
+    c.s = {
+      econ: (Math.log(c.gdp) - logGdpMin) / (logGdpMax - logGdpMin) * 100,
+      hospital: c.hospital / hospMax * 100,
+      sam: c.sam ? 100 : 0,
+      climate: climateScore(c),
+      price: (logPriceMax - Math.log(c.price)) / (logPriceMax - logPriceMin) * 100
+    };
+  });
+
+  // ---------- 权重与综合分 ----------
+  var weights = { econ:20, hospital:20, sam:10, climate:25, price:25 };
+  var PRESETS = {
+    balanced: { econ:20, hospital:20, sam:10, climate:25, price:25 },
+    medical:  { econ:10, hospital:40, sam:5,  climate:20, price:25 },
+    climate:  { econ:10, hospital:15, sam:5,  climate:45, price:25 },
+    price:    { econ:10, hospital:15, sam:5,  climate:20, price:50 },
+    econ:     { econ:45, hospital:15, sam:5,  climate:15, price:20 }
+  };
+
+  function recompute(){
+    var tw = weights.econ + weights.hospital + weights.sam + weights.climate + weights.price;
+    if(tw <= 0) tw = 1;
+    CITIES.forEach(function(c){
+      c.score = (c.s.econ * weights.econ + c.s.hospital * weights.hospital + c.s.sam * weights.sam + c.s.climate * weights.climate + c.s.price * weights.price) / tw;
+    });
+    var sorted = CITIES.slice().sort(function(a,b){ return b.score - a.score; });
+    sorted.forEach(function(c,i){ c.rank = i + 1; });
+  }
+
+  // ---------- 状态 ----------
+  var state = {
+    q:'', prov:'', gdpMax:0, hospMin:0, sam:'all', tAvgMin:0, tJanMin:-99, tJulMax:99, priceMax:0,
+    sortKey:'score', sortDir:-1, selected:null
+  };
+
+  function filtered(){
+    return CITIES.filter(function(c){
+      if(state.q){
+        var q = state.q.toLowerCase();
+        if((c.name + c.prov).toLowerCase().indexOf(q) < 0) return false;
+      }
+      if(state.prov && c.prov !== state.prov) return false;
+      if(state.gdpMax && c.gdpRank > state.gdpMax) return false;
+      if(state.hospMin && c.hospital < state.hospMin) return false;
+      if(state.sam === 'yes' && !c.sam) return false;
+      if(state.sam === 'no' && c.sam) return false;
+      if(state.tAvgMin && c.tAvg < state.tAvgMin) return false;
+      if(state.tJanMin > -99 && c.tJan < state.tJanMin) return false;
+      if(state.tJulMax < 99 && c.tJul > state.tJulMax) return false;
+      if(state.priceMax && c.price > state.priceMax) return false;
+      return true;
+    });
+  }
+
+  function sortList(list){
+    var k = state.sortKey, d = state.sortDir;
+    return list.slice().sort(function(a,b){
+      if(k === 'name') return a.name.localeCompare(b.name, 'zh') * d;
+      return (a[k] - b[k]) * d;
+    });
+  }
+
+  // ---------- 筛选控件 ----------
+  var el = function(id){ return document.getElementById(id); };
+
+  // 省份下拉
+  (function(){
+    var cnt = {};
+    CITIES.forEach(function(c){ cnt[c.prov] = (cnt[c.prov] || 0) + 1; });
+    var provs = Object.keys(cnt).sort(function(a,b){ return cnt[b] - cnt[a]; });
+    var html = '<option value="">全部省份</option>';
+    provs.forEach(function(p){ html += '<option value="' + p + '">' + p + '（' + cnt[p] + '）</option>'; });
+    el('fProv').innerHTML = html;
+  })();
+
+  function readFilters(){
+    state.q = el('fQ').value.trim();
+    state.prov = el('fProv').value;
+    state.gdpMax = parseInt(el('fGdp').value, 10) || 0;
+    state.hospMin = parseInt(el('fHosp').value, 10) || 0;
+    state.sam = el('fSam').value;
+    state.tAvgMin = parseFloat(el('fTavg').value) || 0;
+    state.tJanMin = parseFloat(el('fJan').value);
+    if(isNaN(state.tJanMin)) state.tJanMin = -99;
+    state.tJulMax = parseFloat(el('fJul').value);
+    if(isNaN(state.tJulMax)) state.tJulMax = 99;
+    state.priceMax = parseInt(el('fPrice').value, 10) || 0;
+  }
+
+  ['fQ','fProv','fGdp','fHosp','fSam','fTavg','fJan','fJul','fPrice'].forEach(function(id){
+    var node = el(id);
+    node.addEventListener(id === 'fQ' ? 'input' : 'change', function(){ readFilters(); render(); });
+  });
+
+  el('btnReset').addEventListener('click', function(){
+    el('fQ').value = ''; el('fProv').value = ''; el('fGdp').value = '0'; el('fHosp').value = '0';
+    el('fSam').value = 'all'; el('fTavg').value = '0'; el('fJan').value = '-99';
+    el('fJul').value = '99'; el('fPrice').value = '0';
+    state.selected = null;
+    readFilters(); render();
+  });
+
+  // ---------- 权重控件 ----------
+  document.querySelectorAll('.w-item input[type=range]').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var k = inp.getAttribute('data-w');
+      weights[k] = parseFloat(inp.value) || 0;
+      el('wv-' + k).textContent = weights[k];
+      recompute(); render();
+    });
+  });
+  function applyPreset(name){
+    var p = PRESETS[name]; if(!p) return;
+    weights = { econ:p.econ, hospital:p.hospital, sam:p.sam, climate:p.climate, price:p.price };
+    ['econ','hospital','sam','climate','price'].forEach(function(k){
+      el('wv-' + k).textContent = weights[k];
+      var inp = document.querySelector('.w-item input[data-w="' + k + '"]');
+      if(inp) inp.value = weights[k];
+    });
+    recompute(); render();
+  }
+  document.querySelectorAll('.presets button').forEach(function(btn){
+    btn.addEventListener('click', function(){ applyPreset(btn.getAttribute('data-preset')); });
+  });
+
+  // ---------- 地图 ----------
+  var chart = null, seriesIndex = 0;
+  var mapHint = el('mapHint');
+
+  function initMap(){
+    if(!window.echarts || !window.CHINA_GEO){ return; }
+    echarts.registerMap('china', window.CHINA_GEO);
+    chart = echarts.init(el('map'));
+    chart.setOption({
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: 'rgba(17,24,39,.92)', borderWidth: 0, padding: [8,10],
+        textStyle: { color: '#fff', fontSize: 12 },
+        formatter: function(p){
+          if(p.seriesType === 'scatter' && p.value && p.value.length >= 4){
+            var c = cityByName[p.value[3]];
+            if(!c) return '';
+            return '<b>' + c.name + '</b> · ' + c.prov + '<br>'
+              + '综合宜居分 <b>' + c.score.toFixed(1) + '</b>（第 ' + c.rank + ' 名）<br>'
+              + 'GDP ' + Math.round(c.gdp) + ' 亿（全国 #' + c.gdpRank + '）<br>'
+              + '三甲医院 ~' + c.hospital + ' 家 · 山姆 ' + (c.sam ? '有' : '无') + '<br>'
+              + '年均 ' + c.tAvg + '℃（1月 ' + c.tJan + ' / 7月 ' + c.tJul + '）<br>'
+              + '二手房 ~' + (c.price / 10000).toFixed(1) + ' 万/㎡';
+          }
+          return p.name || '';
+        }
+      },
+      visualMap: {
+        type: 'continuous', min: 0, max: 100, dimension: 2, seriesIndex: 0,
+        orient: 'horizontal', left: 'center', bottom: 2, itemWidth: 12, itemHeight: 120,
+        text: ['宜居分高', '低'], textStyle: { color: '#6b7280', fontSize: 11 },
+        inRange: { color: ['#ef4444','#f97316','#f59e0b','#eab308','#84cc16','#22c55e','#16a34a'] },
+        calculable: false
+      },
+      geo: {
+        map: 'china', roam: true, zoom: 1.3, center: [104, 35],
+        itemStyle: { areaColor: '#eef2f7', borderColor: '#cbd5e1', borderWidth: 0.6 },
+        emphasis: { itemStyle: { areaColor: '#e0e9f7' }, label: { show: false } },
+        select: { itemStyle: { areaColor: '#c7daf8' }, label: { show: false } },
+        scaleLimit: { min: 0.8, max: 8 }
+      },
+      series: [{
+        name: '城市', type: 'scatter', coordinateSystem: 'geo',
+        data: [],
+        emphasis: { scale: 1.4 },
+        zlevel: 2
+      }]
+    });
+
+    chart.on('click', function(p){
+      if(p.seriesType === 'scatter' && p.value && p.value.length >= 4){
+        selectCity(p.value[3]);
+        return;
+      }
+      if(p.name){ onRegionClick(p.name); }
+    });
+    window.addEventListener('resize', function(){ if(chart) chart.resize(); });
+  }
+
+  function onRegionClick(regionName){
+    // 匹配省份（如 广东省 -> 广东、内蒙古自治区 -> 内蒙古）
+    var provs = [];
+    CITIES.forEach(function(c){ if(provs.indexOf(c.prov) < 0) provs.push(c.prov); });
+    var hit = null;
+    for(var i=0;i<provs.length;i++){
+      if(regionName.indexOf(provs[i]) >= 0){ hit = provs[i]; break; }
+    }
+    if(!hit){
+      flash(regionName + ' 暂无 GDP 前 100 城市');
+      return;
+    }
+    if(state.prov === hit){
+      state.prov = '';
+      el('fProv').value = '';
+    } else {
+      state.prov = hit;
+      el('fProv').value = hit;
+    }
+    render();
+  }
+
+  var flashTimer = null;
+  function flash(msg){
+    mapHint.textContent = msg;
+    mapHint.style.color = '#d97706';
+    if(flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function(){
+      mapHint.textContent = '点省份筛选 · 点城市看详情';
+      mapHint.style.color = '';
+    }, 2200);
+  }
+
+  function mapData(list){
+    return list.map(function(c){
+      var item = { value: [c.lng, c.lat, c.score, c.name], symbolSize: 6 + (c.score / 100) * 7 };
+      if(state.selected === c.name){
+        item.symbolSize = 15;
+        item.itemStyle = { borderColor: '#0f172a', borderWidth: 2.5, shadowBlur: 8, shadowColor: 'rgba(15,23,42,.35)' };
+      } else {
+        item.itemStyle = { borderColor: '#ffffff', borderWidth: 1 };
+      }
+      return item;
+    });
+  }
+
+  function updateMap(list){
+    if(!chart) return;
+    chart.setOption({ series: [{ data: mapData(list) }] });
+  }
+
+  // ---------- 列表 ----------
+  var thead = document.querySelector('thead');
+  thead.addEventListener('click', function(e){
+    var th = e.target.closest('th'); if(!th) return;
+    var k = th.getAttribute('data-k');
+    if(state.sortKey === k){ state.sortDir = -state.sortDir; }
+    else { state.sortKey = k; state.sortDir = (k === 'name') ? 1 : -1; }
+    render();
+  });
+
+  function renderTable(list){
+    var tbody = el('tbody');
+    // 表头箭头
+    document.querySelectorAll('thead th').forEach(function(th){
+      var k = th.getAttribute('data-k');
+      var base = th.getAttribute('data-label') || th.textContent.replace(/[▲▼]\s*$/,'').trim();
+      th.setAttribute('data-label', base);
+      th.innerHTML = base + (state.sortKey === k ? '<span class="arr">' + (state.sortDir === -1 ? '▼' : '▲') + '</span>' : '');
+    });
+
+    if(!list.length){
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty">没有符合条件的城市，请放宽筛选条件。</div></td></tr>';
+      return;
+    }
+    var rows = '';
+    list.forEach(function(c){
+      var sel = state.selected === c.name ? ' class="sel"' : '';
+      rows += '<tr data-name="' + c.name + '"' + sel + '>'
+        + '<td><div class="c-name">' + c.name + '</div><div class="c-prov">' + c.prov + '</div></td>'
+        + '<td class="sc"><b>' + c.score.toFixed(1) + '</b></td>'
+        + '<td>' + Math.round(c.gdp) + '</td>'
+        + '<td>' + c.hospital + '</td>'
+        + '<td>' + (c.sam ? '<span class="yes">✓</span>' : '<span class="no">—</span>') + '</td>'
+        + '<td>' + c.tAvg.toFixed(1) + '</td>'
+        + '<td>' + (c.price / 10000).toFixed(1) + '万</td>'
+        + '</tr>';
+    });
+    tbody.innerHTML = rows;
+  }
+
+  el('tbody').addEventListener('click', function(e){
+    var tr = e.target.closest('tr'); if(!tr) return;
+    var name = tr.getAttribute('data-name');
+    if(name) selectCity(name);
+  });
+
+  // ---------- 详情 ----------
+  function renderDetail(){
+    var box = el('detail');
+    var c = state.selected ? cityByName[state.selected] : null;
+    if(!c){
+      box.innerHTML = '<div class="detail-hint">点击地图上的城市点，或右侧列表中的某一行，查看五维评分与原始数据。</div>';
+      return;
+    }
+    var dims = [
+      ['经济', c.s.econ, 'GDP ' + Math.round(c.gdp) + ' 亿 · 全国第 ' + c.gdpRank + ' 名'],
+      ['医疗', c.s.hospital, '三甲医院 ~' + c.hospital + ' 家'],
+      ['商业', c.s.sam, c.sam ? '有山姆超市' : '暂无山姆'],
+      ['气候', c.s.climate, '年均 ' + c.tAvg + '℃ · 1月 ' + c.tJan + '℃ · 7月 ' + c.tJul + '℃'],
+      ['房价', c.s.price, '二手房 ~' + (c.price / 10000).toFixed(1) + ' 万/㎡']
+    ];
+    var html = '<div class="d-head"><span class="d-name">' + c.name + '</span><span class="d-prov">' + c.prov + '</span>'
+      + '<span class="d-score">综合宜居分 <b>' + c.score.toFixed(1) + '</b> · 第 ' + c.rank + ' 名</span></div>';
+    dims.forEach(function(d){
+      var w = Math.max(0, Math.min(100, d[1]));
+      html += '<div class="bar-row"><span class="bl">' + d[0] + '</span>'
+        + '<span class="bar-wrap"><span class="bar-fill" style="width:' + w.toFixed(1) + '%"></span></span>'
+        + '<span class="bv">' + d[1].toFixed(0) + '</span></div>';
+    });
+    html += '<div class="d-raw">';
+    dims.forEach(function(d){ html += '<div>' + d[0] + '：' + d[2] + '</div>'; });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  function selectCity(name){
+    if(!cityByName[name]) return;
+    state.selected = name;
+    render();
+  }
+
+  // ---------- 渲染总控 ----------
+  function render(){
+    var list = sortList(filtered());
+    el('count').textContent = '共 ' + list.length + ' 城';
+    renderTable(list);
+    updateMap(list);
+    renderDetail();
+  }
+
+  // ---------- 启动 ----------
+  recompute();
+  readFilters();
+  initMap();
+  render();
+})();
+</script>
+</body>
+</html>

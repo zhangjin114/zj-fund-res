@@ -14,6 +14,9 @@
 !/pp_data.js
 !/echarts.min.js
 !/fetch_pp_data.py
+!/livable_cities.html
+!/cities.js
+!/china_geo.js
 
 # 保留 national_team 站点文件
 !/national_team/
