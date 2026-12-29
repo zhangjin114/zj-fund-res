@@ -17,6 +17,9 @@
 !/livable_cities.html
 !/cities.js
 !/china_geo.js
+!/csgo_knives.html
+!/csgo_knives.js
+!/fetch_csgo_knives.py
 
 # 保留 national_team 站点文件
 !/national_team/
